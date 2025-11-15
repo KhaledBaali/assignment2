@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اقتباسات ملهمة</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: #fafafa;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 650px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 26px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 15px;
+        }
+
+        .quote-container {
+            background: white;
+            border-radius: 12px;
+            padding: 45px 35px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .quote-icon {
+            font-size: 48px;
+            color: #e8e8e8;
+            margin-bottom: 15px;
+        }
+
+        .quote-text {
+            font-size: 22px;
+            line-height: 1.7;
+            color: #34495e;
+            margin-bottom: 25px;
+            text-align: justify;
+        }
+
+        .quote-author {
+            text-align: left;
+            color: #95a5a6;
+            font-size: 16px;
+            font-style: italic;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            justify-content: center;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 13px 28px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .loading {
+            text-align: center;
+            color: #95a5a6;
+            font-size: 15px;
+        }
+
+        .category-tag {
+            display: inline-block;
+            background: #ecf0f1;
+            color: #7f8c8d;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .quote-text {
+                font-size: 19px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>اقتباسات ملهمة</h1>
+            <p class="subtitle">كلمات تحفيزية لبداية يومك</p>
+        </header>
+
+        <div class="quote-container" id="quoteContainer">
+            <div class="loading" id="loading">جاري التحميل...</div>
+            
+            <div id="quoteContent" style="display: none;">
+                <div class="quote-icon">"</div>
+                <div class="category-tag" id="category"></div>
+                <p class="quote-text" id="quoteText"></p>
+                <p class="quote-author" id="quoteAuthor"></p>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="newQuoteBtn">اقتباس جديد</button>
+            <button id="copyBtn" class="btn-secondary">نسخ</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://dummyjson.com/quotes/random';
+        const quoteText = document.getElementById('quoteText');
+        const quoteAuthor = document.getElementById('quoteAuthor');
+        const category = document.getElementById('category');
+        const loading = document.getElementById('loading');
+        const quoteContent = document.getElementById('quoteContent');
+        const newQuoteBtn = document.getElementById('newQuoteBtn');
+        const copyBtn = document.getElementById('copyBtn');
+
+        const categories = ['حكمة', 'تحفيز', 'نجاح', 'حياة', 'إلهام'];
+
+        async function getQuote() {
+            try {
+                loading.style.display = 'block';
+                quoteContent.style.display = 'none';
+
+                const response = await fetch(API_URL);
+                const data = await response.json();
+
+                quoteText.textContent = data.quote;
+                quoteAuthor.textContent = `— ${data.author}`;
+                
+                const randomCategory = categories[Math.floor(Math.random() * categories.length)];
+                category.textContent = randomCategory;
+
+                loading.style.display = 'none';
+                quoteContent.style.display = 'block';
+
+            } catch (error) {
+                console.error('حدث خطأ:', error);
+                loading.textContent = 'حدث خطأ، حاول مرة أخرى';
+            }
+        }
+
+        function copyQuote() {
+            const text = `"${quoteText.textContent}"\n\n${quoteAuthor.textContent}`;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = 'تم النسخ ✓';
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        newQuoteBtn.addEventListener('click', getQuote);
+        copyBtn.addEventListener('click', copyQuote);
+
+        getQuote();
+    </script>
+</body>
+</html>
